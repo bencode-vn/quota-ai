@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn — Quota AI</title>
+<style>
+:root {
+  --bg: #f6f5f2; --card: #fff; --text: #1f1e1c; --muted: #77746e; --line: #e4e1da;
+  --accent: #c96442; --codex: #0f8f72; color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #232220; --card: #2e2d2a; --text: #ecebe8; --muted: #9b978f; --line: #3b3a36; --codex: #2bbd9a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg); color: var(--text); }
+.wrap { max-width: 680px; margin: 0 auto; padding: 28px 22px 60px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.lead { color: var(--muted); margin: 0 0 22px; }
+h2 { font-size: 16px; margin: 26px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+h2:first-of-type { border-top: 0; padding-top: 0; }
+p { margin: 8px 0; }
+ol, ul { margin: 8px 0; padding-left: 22px; }
+li { margin: 5px 0; }
+code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+.badge { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #fff;
+  border-radius: 4px; padding: 1px 6px; }
+.badge.claude { background: var(--accent); } .badge.codex { background: var(--codex); }
+.note { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: 13px; }
+.muted { color: var(--muted); }
+a { color: var(--accent); text-decoration: none; cursor: pointer; }
+a:hover { text-decoration: underline; }
+footer { margin-top: 34px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quota AI — Hướng dẫn sử dụng</h1>
+  <p class="lead">App nhỏ chạy trên thanh menu, xem nhanh hạn mức phiên 5 giờ và tuần của nhiều tài khoản <b>Claude</b> và <b>Codex (ChatGPT)</b>, hiện quà reset và giúp đổi tài khoản Claude-in-Chrome.</p>
+
+  <h2>1. Mở app</h2>
+  <p>Bấm biểu tượng trên thanh menu (góc trên phải màn hình) để xổ popup. Bấm ra ngoài hoặc phím <kbd>Esc</kbd> để đóng. Con số cạnh biểu tượng là % phiên 5 giờ; có <span>🎁</span> nghĩa là đang có quà reset chờ nhận.</p>
+
+  <h2>2. Thêm tài khoản</h2>
+  <ul>
+    <li><b>Theo Claude Code / Codex:</b> nếu máy đã đăng nhập sẵn, app tự dò và hiện nút <i>“＋ Thêm từ Claude Code: …”</i> hoặc <i>“＋ Thêm Codex: …”</i>. Bấm một cái là xong.</li>
+    <li><b>Đăng nhập tài khoản Claude khác:</b> bấm <i>“＋ Đăng nhập tài khoản khác”</i>, trình duyệt mở trang ủy quyền, bấm <b>Authorize</b> một lần rồi quay lại app.</li>
+  </ul>
+  <p class="muted">Xóa một tài khoản khỏi app bằng dấu <b>✕</b> ở góc thẻ (chỉ bỏ khỏi app, không ảnh hưởng tài khoản thật).</p>
+
+  <h2>3. Đọc hạn mức</h2>
+  <p>Mỗi thẻ hiện các <b>đồng hồ vòng tròn</b>: <b>Phiên 5 giờ</b>, <b>Tuần</b> (và <b>Tuần · theo model</b> với Claude), với % đã dùng to ở giữa và giờ reset bên dưới. Vòng chuyển vàng khi ≥ 70%, đỏ kèm ⚠ khi ≥ 90%. Huy hiệu <span class="badge claude">Claude</span> / <span class="badge codex">Codex</span> cho biết loại tài khoản.</p>
+  <div class="note"><b>Vạch nhịp độ:</b> vạch mảnh trên vòng đánh dấu % thời gian đã trôi của chu kỳ. Nếu phần đã dùng (vòng màu) <b>vượt qua vạch</b>, bạn đang tiêu nhanh hơn nhịp và sẽ chạm trần trước giờ reset — vạch chuyển đỏ để nhắc.</div>
+
+  <h2>4. Quà reset</h2>
+  <ul>
+    <li><span class="badge claude">Claude</span> Khi có quà (🎁), bấm <b>Nhận</b> rồi bấm lần hai <b>Dùng ngay?</b> để xác nhận (tránh lỡ tay tiêu quà).</li>
+    <li><span class="badge codex">Codex</span> Hiện dòng <i>“🎟️ Còn N lượt reset giới hạn tự động”</i>. Codex <b>tự áp dụng</b> lượt reset khi chạm giới hạn — không có nút nhận.</li>
+  </ul>
+
+  <h2>5. Đổi tài khoản Claude-in-Chrome</h2>
+  <p>Mỗi thẻ <span class="badge claude">Claude</span> có ô chọn <b>hồ sơ Chrome</b> và nút <b>Mở Chrome</b>. Cách dùng:</p>
+  <ol>
+    <li>Chọn hồ sơ Chrome đã đăng nhập claude.ai cho tài khoản đó (app tự lưu lựa chọn).</li>
+    <li>Bấm <b>Mở Chrome</b> → đúng hồ sơ bật lên.</li>
+    <li>Trong Claude Code gõ <code>/login</code> sang tài khoản này, rồi <code>/chrome</code> để kết nối lại.</li>
+  </ol>
+  <div class="note">Hai lệnh <code>/login</code> và <code>/chrome</code> là bắt buộc khi đổi <b>giữa hai tài khoản khác email</b> — không app nào bỏ được, vì đổi tài khoản phải <code>/login</code> trong Claude Code.
+  <br><br><b>Muốn switch thật nhanh:</b> nhờ quản trị Claude mời <b>một email</b> vào cả hai tổ chức. Khi đó chỉ còn một lần đăng nhập, đổi tổ chức ngay trong extension, không phải <code>/login</code> lại.</div>
+
+  <h2>6. Tùy chọn (nút ⚙)</h2>
+  <p>Bấm biểu tượng <b>bánh răng</b> trên popup để mở bảng Tùy chọn:</p>
+  <ul>
+    <li><b>Thanh menu:</b> <i>Đầy đủ</i> (45% · 12%) hoặc <i>Gọn</i> (C45 X81) cho máy có tai thỏ.</li>
+    <li><b>Hiện % còn lại:</b> đổi số giữa vòng sang phần trăm còn lại (vòng và màu vẫn theo mức đã dùng).</li>
+    <li><b>Cảnh báo ngưỡng:</b> thông báo khi phiên 5 giờ chạm 90% / 95% và khi vừa reset. macOS tự nén khi bật Focus Mode.</li>
+    <li><b>Phím tắt toàn cục:</b> <kbd>⌘⇧U</kbd> mở popup từ bất kỳ app nào.</li>
+    <li><b>Cửa sổ nổi mini:</b> khung nhỏ luôn nổi ở góc màn hình, hiện vòng % phiên 5 giờ; kéo để di chuyển.</li>
+    <li><b>Xuất status.json:</b> ghi hạn mức ra <code>~/.quota-ai/status.json</code> để nhúng vào status line của tmux / Starship / IDE.</li>
+    <li><b>Tự làm mới:</b> chọn 1–10 phút/lần.</li>
+    <li><b>Lịch sử 30 ngày:</b> dải heatmap ở cuối bảng Tùy chọn, mỗi ô là đỉnh % một ngày (đầy dần theo ngày dùng).</li>
+  </ul>
+  <p>Trên header còn có <b>chấm trạng thái</b> của Anthropic (C) và OpenAI (X): xanh = bình thường, vàng = sự cố nhẹ/bảo trì, đỏ = sự cố nặng (rê chuột xem chi tiết).</p>
+  <p class="muted">Ngoài ra: <b>⟳ Làm mới</b> cập nhật ngay; <b>Mở cùng máy</b> (ở chân popup) để app tự chạy khi đăng nhập macOS; <b>Thoát</b> đóng hẳn app.</p>
+
+  <h2>Bảo mật &amp; quyền riêng tư</h2>
+  <p>Quota AI là công cụ <b>chạy hoàn toàn trên máy của bạn</b>. Nguyên tắc:</p>
+  <ul>
+    <li><b>Không có máy chủ của chúng tôi.</b> App không gửi bất kỳ dữ liệu nào về bencode.vn hay bên thứ ba. Không thu thập, không thống kê hành vi (analytics), không quảng cáo.</li>
+    <li><b>Chỉ kết nối đúng nhà cung cấp.</b> App chỉ gọi API chính chủ qua HTTPS: Anthropic (<code>claude.com</code>, <code>api.anthropic.com</code>) và OpenAI/ChatGPT (<code>chatgpt.com</code>). Token của bên nào chỉ gửi cho đúng bên đó.</li>
+    <li><b>Token chỉ được ĐỌC.</b> Với tài khoản lấy theo Claude Code / Codex, app chỉ đọc token sẵn có trên máy để hỏi hạn mức; <b>không tự làm mới, không sao chép ra ngoài, không ghi vào tệp nào</b>. Vì không làm mới nên cũng không làm Claude Code / Codex bị đăng xuất.</li>
+    <li><b>Lưu trữ an toàn.</b> Token của tài khoản bạn đăng nhập trực tiếp trong app được giữ trong <b>Keychain của hệ điều hành</b>, không nằm trong tệp cấu hình. Tệp danh sách tài khoản chỉ chứa email, tên tổ chức và % — <b>không có mật khẩu hay token</b>.</li>
+    <li><b>Đăng nhập chuẩn OAuth.</b> Dùng luồng OAuth PKCE kèm <code>state</code> chống giả mạo, mở qua <b>trình duyệt hệ thống</b> — app <b>không bao giờ nhìn thấy mật khẩu</b> của bạn; mã trả về chỉ đi qua <code>localhost</code> trên chính máy bạn.</li>
+    <li><b>Mã nguồn kín, quyền tối thiểu.</b> Giao diện chỉ tải tệp nội bộ (chính sách CSP chặn mọi mã/được tải từ xa); app chạy bằng quyền người dùng thường, không cần quyền quản trị.</li>
+  </ul>
+  <div class="note"><b>Gỡ sạch dấu vết:</b> xóa app trong <i>~/Applications</i>, xóa mục <code>ClaudeQuota</code> trong <i>Keychain Access</i>, và xóa thư mục dữ liệu <code>vn.bencode.quotaai</code> trong <i>~/Library/Application Support</i>.
+  <br><br>Lần đầu mở trên máy khác, macOS có thể cảnh báo "nhà phát triển chưa xác định" (app ký ad-hoc): chuột phải vào app → <b>Open</b>. macOS cũng có thể hỏi quyền đọc mục Keychain của Claude Code lần đầu — đó là lớp bảo vệ của hệ điều hành, bấm Cho phép là được.</div>
+
+  <footer>Quota AI — sản phẩm của <a href="https://bencode.vn" data-ext><b>bencode.vn</b></a> · 2026</footer>
+</div>
+<script src="guide.js"></script>
+</body>
+</html>

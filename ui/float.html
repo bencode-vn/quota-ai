@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Quota AI</title>
+  <style>
+    :root { --c1:#f0a07e; --c2:#c45a37; --x1:#4fe0bd; --x2:#0f9074;
+      --w1:#f2c655; --w2:#c7851a; --d1:#ff8f7c; --d2:#d23b2c; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+    /* Widget kính mờ tối, gọn, không footer (Kết hợp 2). */
+    body { border-radius: 18px; overflow: hidden; user-select: none; -webkit-user-select: none;
+      background: linear-gradient(170deg, rgba(46,48,57,.84), rgba(23,24,30,.82));
+      -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 16px 42px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
+    .wrap { position: relative; height: 100%; display: flex; align-items: center; justify-content: center;
+      gap: 14px; padding: 13px 15px; }
+    .wrap::after { content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent 42%); }
+    .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 66px; }
+    .ringwrap { position: relative; }
+    .ring { transform: rotate(-90deg); display: block; }
+    .ring .track { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 4; }
+    .ring .arc { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100;
+      animation: sweep .9s cubic-bezier(.3,.8,.25,1) both; }
+    @keyframes sweep { from { stroke-dashoffset: 100; } }
+    .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-weight: 750; color: #fff; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .num b { font-size: 19px; line-height: 1; } .num small { font-size: 9px; font-weight: 600; opacity: .65; margin-left: 1px; }
+    .cap { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #fff; font-weight: 600;
+      max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pdot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+    .wk { font-size: 9.5px; color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
+    .fmsg { color: rgba(255,255,255,.55); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="f" class="wrap" data-tauri-drag-region></div>
+  <script src="float.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+/target
+/gen
+.DS_Store
+# Build output / release artifacts
+*.dmg
+*.app.tar.gz
+*.app.tar.gz.sig
+dist/
+# Updater signing keys must NEVER be committed
+*.key
+*.key.pub

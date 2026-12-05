@@ -1,0 +1,33 @@
+# Build macOS (.app) and Windows (.exe / .msi) installers.
+# Manual only (Actions tab -> Run workflow). Signed self-updating releases are
+# produced locally with ./make-release.sh, which needs the private updater key.
+name: build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifacts: |
+              target/release/bundle/nsis/*.exe
+              target/release/bundle/msi/*.msi
+          - os: macos-latest
+            artifacts: target/release/bundle/macos/*.app
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Build
+        run: cargo tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuotaAI-${{ matrix.os }}
+          path: ${{ matrix.artifacts }}

@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Chỉ cửa sổ popup (giao diện của app) được gọi lệnh; cửa sổ đăng nhập (trang claude.ai) không có quyền gì.",
+  "windows": [
+    "popup",
+    "guide",
+    "float"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "notification:default",
+    "updater:default"
+  ]
+}
