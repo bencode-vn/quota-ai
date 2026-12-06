@@ -1,6 +1,6 @@
 [package]
 name = "claude-quota"
-version = "1.0.0"
+version = "1.0.1"
 description = "Xem quota Claude Code (5 giờ, tuần) và nhận quà reset cho nhiều tài khoản"
 edition = "2021"
 

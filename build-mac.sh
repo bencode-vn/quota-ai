@@ -49,11 +49,16 @@ else
   echo "Bỏ qua tự kiểm tra (SKIP_SELFTEST=1)."
 fi
 
-pkill -x ClaudeQuota 2>/dev/null || true
-mkdir -p "$HOME/Applications"
-rm -rf "$HOME/Applications/ClaudeQuota.app" "$HOME/Applications/Quota AI.app"  # dọn cả tên cũ
-cp -R "$STAGE" "$HOME/Applications/Quota AI.app"
-echo "Đã cài: $HOME/Applications/Quota AI.app"
+# Bỏ cài khi chỉ muốn tạo artifact (vd dựng bản mới để test updater mà giữ bản cũ đang chạy): NO_INSTALL=1
+if [[ "${NO_INSTALL:-0}" != "1" ]]; then
+  pkill -x ClaudeQuota 2>/dev/null || true
+  mkdir -p "$HOME/Applications"
+  rm -rf "$HOME/Applications/ClaudeQuota.app" "$HOME/Applications/Quota AI.app"  # dọn cả tên cũ
+  cp -R "$STAGE" "$HOME/Applications/Quota AI.app"
+  echo "Đã cài: $HOME/Applications/Quota AI.app"
+else
+  echo "Bỏ qua cài đặt (NO_INSTALL=1)."
+fi
 
 # Đóng gói .dmg để chia sẻ / cài trên máy khác (bỏ qua bằng: NO_DMG=1 ./build-mac.sh)
 if [[ "${NO_DMG:-0}" != "1" ]]; then

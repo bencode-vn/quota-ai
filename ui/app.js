@@ -289,7 +289,7 @@ function settingsHtml(s) {
     <div class="opt sect"><div class="sect-head">Lịch sử 30 ngày <span class="muted">(đỉnh % phiên 5 giờ)</span></div>
       <div class="heat" id="heatmap"></div></div>
 
-    <div class="opt"><span class="muted" style="font-size:11.5px">Quota AI 1.0.0 · bencode.vn</span>
+    <div class="opt"><span class="muted" style="font-size:11.5px">Quota AI 1.0.1 · bencode.vn</span>
       <button class="small" id="check-update">Kiểm tra cập nhật</button></div>
   </div>`;
 }
