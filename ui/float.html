@@ -19,13 +19,17 @@
       gap: 14px; padding: 13px 15px; }
     .wrap::after { content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none;
       background: linear-gradient(180deg, rgba(255,255,255,.06), transparent 42%); }
-    .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 66px; }
-    .ringwrap { position: relative; }
+    .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 66px;
+      animation: fin .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+    @keyframes fin { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+    .ringwrap { position: relative; transition: transform .16s cubic-bezier(.2,.7,.2,1); }
+    .cell:hover .ringwrap { transform: scale(1.06); }
     .ring { transform: rotate(-90deg); display: block; }
     .ring .track { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 4; }
     .ring .arc { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100;
-      animation: sweep .9s cubic-bezier(.3,.8,.25,1) both; }
+      animation: sweep .9s cubic-bezier(.3,.8,.25,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
     @keyframes sweep { from { stroke-dashoffset: 100; } }
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
     .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       font-weight: 750; color: #fff; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
     .num b { font-size: 19px; line-height: 1; } .num small { font-size: 9px; font-weight: 600; opacity: .65; margin-left: 1px; }

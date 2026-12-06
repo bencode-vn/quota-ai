@@ -25,14 +25,19 @@ function fmtReset(v) {
 const fmtDay = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
 const level = (p) => (p >= 90 ? "lvl-danger" : p >= 70 ? "lvl-warn" : "");
 
-// Giờ reset rút gọn cho chú thích dưới vòng: hôm nay → "HH:MM", khác → "DD/MM".
-function fmtResetShort(iso) {
-  if (!iso) return "";
-  const d = typeof iso === "number" ? new Date(iso * 1000) : new Date(iso);
+// Đếm ngược tới lúc reset, dạng gọn: "2 ngày", "1h46", "46 phút", "sắp reset".
+function fmtCountdown(v) {
+  if (v == null) return "";
+  const d = typeof v === "number" ? new Date(v * 1000) : new Date(v);
   if (isNaN(d)) return "";
-  const today = new Date();
-  if (d.toDateString() === today.toDateString()) return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  let s = Math.round((d.getTime() - Date.now()) / 1000);
+  if (s <= 0) return "sắp reset";
+  const day = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (day > 0) return `${day} ngày`;
+  if (h > 0) return `${h}h${pad(m)}`;
+  return `${m} phút`;
 }
 
 // Phần thời gian đã trôi của chu kỳ (0..1): dùng để vẽ vạch nhịp độ trên vòng.
@@ -72,19 +77,19 @@ function ringGrad(p, isCodex) {
 }
 
 // Một hạn mức = một vòng tròn (ring gauge): gradient phát sáng, % to ở giữa, vòng quét có hoạt ảnh.
-function gauge(r, isCodex) {
+function gauge(r, isCodex, idx) {
   const p = Math.round(r.percent || 0);
   const w = Math.min(p, 100); // vòng và màu luôn theo % ĐÃ DÙNG
   const rem = state && state.settings && state.settings.show_remaining;
   const shown = rem ? Math.max(0, 100 - p) : p; // số ở giữa: còn lại hoặc đã dùng
   const full = fmtReset(r.resets_at); // tooltip đầy đủ
-  const short = fmtResetShort(r.resets_at);
+  const cd = fmtCountdown(r.resets_at); // đếm ngược hiển thị dưới vòng
   const warn = p >= 90 ? `<span class="warnmark">⚠</span>` : "";
   const f = elapsedFrac(r);
   const over = f != null && w / 100 > f + 0.03; // đốt nhanh hơn nhịp (ngưỡng 3% cho đỡ nhiễu)
   const pace = f == null ? "" : ` · nhịp ${Math.round(f * 100)}%${over ? " (đang đốt nhanh)" : ""}`;
   const g = ringGrad(p, isCodex);
-  return `<div class="gauge-item ${level(p)}${over ? " over-pace" : ""}" title="${esc(r.title)}${full ? ` · reset ${esc(full)}` : ""}${pace}">
+  return `<div class="gauge-item ${level(p)}${over ? " over-pace" : ""}" style="--i:${idx || 0}" title="${esc(r.title)}${full ? ` · reset ${esc(full)}` : ""}${pace}">
     <div class="gauge-wrap">
       <svg class="gauge" viewBox="0 0 36 36" aria-hidden="true"><defs>${g.def}</defs>
         <circle class="g-track" cx="18" cy="18" r="15.9155"/>
@@ -92,10 +97,10 @@ function gauge(r, isCodex) {
         <circle class="g-dot" cx="18" cy="2.0845" r="1.35"/>
         ${paceTick(r)}
       </svg>
-      <div class="g-num tnum">${warn}<span class="g-pct">${shown}<small>%</small></span></div>
+      <div class="g-num tnum">${warn}<span class="g-pct" data-to="${shown}"><span class="g-val">${shown}</span><small>%</small></span></div>
     </div>
     <div class="g-label">${esc(r.title)}${rem ? " (còn)" : ""}</div>
-    ${short ? `<div class="g-reset tnum">↻ ${esc(short)}</div>` : ""}
+    ${cd ? `<div class="g-reset tnum">↻ ${esc(cd)}</div>` : ""}
   </div>`;
 }
 
@@ -127,14 +132,17 @@ function chromeControl(acc) {
   </div>`;
 }
 
-function card(acc) {
+function card(acc, ci) {
   const u = acc.usage;
   const isCodex = acc.provider === "codex";
   const src = isCodex ? "theo Codex" : acc.from_claude_code ? "theo Claude Code" : "";
-  const sub = [acc.org_name, src].filter(Boolean).join(" · ");
+  // Badge gói (như OneNotch): Codex → "Plus"/"Pro" tách từ org_name; Claude chưa có tầng gói nên bỏ.
+  const planRaw = isCodex ? (acc.org_name || "").replace(/^ChatGPT\s*/i, "").trim() : "";
+  const planChip = planRaw && planRaw.toLowerCase() !== "codex" ? `<span class="badge plan">${esc(planRaw)}</span>` : "";
+  const sub = isCodex ? src : [acc.org_name, src].filter(Boolean).join(" · ");
   let body = "";
   if (u) {
-    if (u.rows.length) body += `<div class="gauges g${Math.min(u.rows.length, 3)}">${u.rows.map((r) => gauge(r, isCodex)).join("")}</div>`;
+    if (u.rows.length) body += `<div class="gauges g${Math.min(u.rows.length, 3)}">${u.rows.map((r, i) => gauge(r, isCodex, i)).join("")}</div>`;
     if (u.note) body += `<div class="note">${esc(u.note)}</div>`;
     body += u.gifts.map((g) => giftRow(acc, g)).join("");
     if (u.juniper) body += giftRow(acc, null);
@@ -148,9 +156,9 @@ function card(acc) {
   }
   if (acc.message) body += `<div class="info">${esc(acc.message)}</div>`;
   body += chromeControl(acc);
-  return `<div class="card prov-${isCodex ? "codex" : "claude"}">
+  return `<div class="card prov-${isCodex ? "codex" : "claude"}" style="--ci:${ci || 0}">
     <div class="head"><div class="who">
-        <div class="email"><span class="badge">${isCodex ? "Codex" : "Claude"}</span>${esc(acc.email)}</div>
+        <div class="email"><span class="badge">${isCodex ? "Codex" : "Claude"}</span>${planChip}${esc(acc.email)}</div>
         <div class="muted">${esc(sub)}</div></div>
       <button class="remove" data-remove="${esc(acc.id)}" title="Xóa tài khoản khỏi app" aria-label="Xóa tài khoản">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -169,6 +177,27 @@ function statusDots(st) {
   return dot("C", st.claude) + dot("X", st.codex);
 }
 
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Số % đếm tăng dần (easeOutCubic) đồng bộ với vòng quét; so le nhẹ giữa các vòng.
+function animateNumbers(root) {
+  const reduce = reduceMotion();
+  root.querySelectorAll(".g-val").forEach((el, i) => {
+    const to = parseInt(el.parentElement.dataset.to || "0", 10);
+    if (reduce || !to) { el.textContent = to; return; }
+    el.textContent = "0";
+    const dur = 850;
+    const start = performance.now() + Math.min(i, 6) * 60;
+    function step(t) {
+      if (t < start) return requestAnimationFrame(step);
+      const k = Math.min(1, (t - start) / dur);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
 function render() {
   if (!state) return;
   $("status-dots").innerHTML = statusDots(state.status);
@@ -180,8 +209,9 @@ function render() {
     ub.hidden = true;
   }
   $("accounts").innerHTML = state.accounts.length
-    ? state.accounts.map(card).join("")
+    ? state.accounts.map((a, i) => card(a, i)).join("")
     : `<div class="empty">Chưa có tài khoản. Thêm từ Claude Code hoặc đăng nhập bên dưới.</div>`;
+  animateNumbers($("accounts"));
   // Các phần tử dưới đây chỉ tồn tại khi modal Tùy chọn đang mở → cập nhật có bảo vệ.
   const cand = $("candidates");
   if (cand) cand.innerHTML = state.candidates

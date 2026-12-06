@@ -59,8 +59,8 @@ main { flex: 1; overflow-y: auto; padding: 2px 12px 4px; display: flex; flex-dir
 /* Thẻ tài khoản */
 .card { position: relative; background: var(--card); border: 1px solid var(--line);
   border-radius: 12px; padding: 11px 12px; box-shadow: var(--shadow);
-  animation: rise .28s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes rise { from { opacity: 0; transform: translateY(5px); } }
+  animation: rise .34s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--ci, 0) * 85ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.985); } }
 .card.prov-codex { --accent: var(--codex); }
 .card.prov-claude { --accent: var(--claude); }
 .card .head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 9px; }
@@ -76,6 +76,7 @@ main { flex: 1; overflow-y: auto; padding: 2px 12px 4px; display: flex; flex-dir
 .badge { font-size: 9.5px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase;
   padding: 2px 6px; border-radius: 5px; flex: none;
   color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.badge.plan { color: var(--muted); background: color-mix(in srgb, var(--muted) 16%, transparent); }
 
 /* Đồng hồ hạn mức — vòng tròn (ring gauge) */
 .gauges { display: flex; justify-content: center; gap: 6px; margin: 4px 0 2px; }
@@ -83,13 +84,28 @@ main { flex: 1; overflow-y: auto; padding: 2px 12px 4px; display: flex; flex-dir
 .gauge-wrap { position: relative; width: 78px; height: 78px; }
 .g3 .gauge-wrap { width: 72px; height: 72px; }
 .gauge { width: 100%; height: 100%; display: block; }
-.gauge-item { --ring: var(--accent); }
+.gauge-item { --ring: var(--accent); animation: gin .5s cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes gin { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+.gauge-wrap { transition: transform .16s cubic-bezier(.2,.7,.2,1); }
+.gauge-item:hover .gauge-wrap { transform: scale(1.05); }
 .g-track { fill: none; stroke: color-mix(in srgb, var(--ring) 16%, var(--track)); stroke-width: 3.2; }
 .g-fill { fill: none; stroke-width: 3.8; stroke-linecap: round; /* màu: gradient đặt qua thuộc tính stroke */
   stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0));
   transform: rotate(-90deg); transform-origin: center;
   filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ring) 55%, transparent));
-  animation: sweep 1s cubic-bezier(.3,.8,.25,1) both; }
+  animation: sweep 1s cubic-bezier(.3,.8,.25,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+/* Vòng ≥90% thở nhẹ để thu hút chú ý (sau khi quét xong) */
+.lvl-danger .g-fill {
+  animation-name: sweep, dpulse;
+  animation-duration: 1s, 2.4s;
+  animation-timing-function: cubic-bezier(.3,.8,.25,1), ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: both, none;
+  animation-delay: calc(var(--i, 0) * 70ms), 1.1s; }
+@keyframes dpulse {
+  0%, 100% { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ring) 55%, transparent)); }
+  50% { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ring) 85%, transparent)); } }
 /* Chấm khởi đầu ở đỉnh: luôn thấy một điểm màu, kể cả khi 0%. */
 .g-dot { fill: var(--ring); }
 @keyframes sweep { from { stroke-dashoffset: 100; } }
@@ -189,3 +205,12 @@ footer input { accent-color: var(--accent); }
 
 main::-webkit-scrollbar { width: 7px; }
 main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+
+/* Tôn trọng tùy chọn Giảm chuyển động của hệ thống */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
