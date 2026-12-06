@@ -118,20 +118,6 @@ function giftRow(acc, g) {
   </div>`;
 }
 
-// Ô chọn hồ sơ Chrome + nút mở nhanh (chỉ cho tài khoản Claude), để đổi tài khoản Claude-in-Chrome.
-function chromeControl(acc) {
-  if (acc.provider === "codex") return "";
-  const profs = state.chrome_profiles || [];
-  if (!profs.length) return "";
-  const opts = ['<option value="">— hồ sơ Chrome —</option>']
-    .concat(profs.map((p) => `<option value="${esc(p.dir)}"${p.dir === acc.chrome_profile ? " selected" : ""}>${esc(p.name)}${p.email ? ` (${esc(p.email)})` : ""}</option>`))
-    .join("");
-  return `<div class="chrome">
-    <select class="chrome-pick" data-acc="${esc(acc.id)}" title="Hồ sơ Chrome đã đăng nhập claude.ai cho tài khoản này">${opts}</select>
-    <button class="small chrome-open" data-acc="${esc(acc.id)}" ${acc.chrome_profile ? "" : "disabled"} title="Mở Chrome hồ sơ này để đổi tài khoản Claude-in-Chrome">Mở Chrome</button>
-  </div>`;
-}
-
 function card(acc, ci) {
   const u = acc.usage;
   const isCodex = acc.provider === "codex";
@@ -155,7 +141,6 @@ function card(acc, ci) {
     body += `<div class="${soft ? "info" : "error"}">${esc(acc.error)}</div>`;
   }
   if (acc.message) body += `<div class="info">${esc(acc.message)}</div>`;
-  body += chromeControl(acc);
   return `<div class="card prov-${isCodex ? "codex" : "claude"}" style="--ci:${ci || 0}">
     <div class="head"><div class="who">
         <div class="email"><span class="badge">${isCodex ? "Codex" : "Claude"}</span>${planChip}${esc(acc.email)}</div>
@@ -239,8 +224,6 @@ document.addEventListener("click", async (e) => {
     await invoke("remove_account", { id: t.dataset.remove });
   } else if (t.dataset.source) {
     await invoke("add_candidate", { provider: t.dataset.provider, source: t.dataset.source }).catch((m) => alertInline(m));
-  } else if (t.classList.contains("chrome-open")) {
-    await invoke("open_chrome", { id: t.dataset.acc });
   } else if (t.dataset.install != null) {
     t.textContent = "Đang cập nhật…";
     t.disabled = true;
@@ -250,11 +233,6 @@ document.addEventListener("click", async (e) => {
     await invoke("check_update");
     t.textContent = "Kiểm tra cập nhật";
   }
-});
-
-document.addEventListener("change", (e) => {
-  const s = e.target.closest("select.chrome-pick");
-  if (s) invoke("set_chrome_profile", { id: s.dataset.acc, dir: s.value || null });
 });
 
 function alertInline(m) { state.login_error = String(m); render(); }

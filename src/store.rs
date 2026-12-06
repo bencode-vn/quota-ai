@@ -5,7 +5,7 @@ use crate::api::{self, ApiError};
 use crate::login::{self, Outcome};
 use crate::status::{self, Health};
 use crate::vault::{self, Account, Provider, Settings};
-use crate::{chrome, claude_code, codex};
+use crate::{claude_code, codex};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -82,8 +82,6 @@ fn store(app: &AppHandle) -> &Store {
 // ---------------------------------------------------------------- Ảnh chụp trạng thái cho giao diện
 
 pub async fn snapshot(app: &AppHandle) -> Value {
-    // Đọc hồ sơ Chrome trước khi giữ khóa (tránh IO trong lúc giữ lock).
-    let chrome_profiles = chrome::profiles();
     let g = store(app).inner.lock().await;
     let accounts: Vec<Value> = g
         .accounts
@@ -94,7 +92,6 @@ pub async fn snapshot(app: &AppHandle) -> Value {
                 "id": a.id, "email": a.email, "org_name": a.org_name,
                 "provider": a.provider,
                 "from_claude_code": a.claude_code_source.is_some(),
-                "chrome_profile": a.chrome_profile,
                 "usage": st.usage, "error": st.error, "message": st.message, "claiming": st.claiming,
             })
         })
@@ -105,7 +102,6 @@ pub async fn snapshot(app: &AppHandle) -> Value {
     json!({
         "accounts": accounts,
         "candidates": candidates,
-        "chrome_profiles": chrome_profiles,
         "logging_in": g.logging_in,
         "login_error": g.login_error,
         "last_update": g.last_update,
@@ -395,7 +391,6 @@ async fn add_from_claude_code(app: &AppHandle, source: &str) -> Result<String, S
     upsert(&mut g, Account {
         id: p.id.clone(), email: p.email, org_name: p.org_name, org_uuid: p.org_uuid,
         claude_code_source: Some(source.to_string()), provider: Provider::Claude, codex_source: None,
-        chrome_profile: None,
     });
     Ok(p.id)
 }
@@ -409,7 +404,6 @@ async fn add_from_codex(app: &AppHandle, source: &str) -> Result<String, String>
     upsert(&mut g, Account {
         id: id.clone(), email, org_name: codex::plan_label(&u), org_uuid: c.account_id,
         claude_code_source: None, provider: Provider::Codex, codex_source: Some(source.to_string()),
-        chrome_profile: None,
     });
     Ok(id)
 }
@@ -494,7 +488,6 @@ async fn finish_login(app: &AppHandle, code: &str, state: Option<String>, pkce: 
         upsert(&mut g, Account {
             id: p.id.clone(), email: p.email, org_name: p.org_name, org_uuid: p.org_uuid,
             claude_code_source: None, provider: Provider::Claude, codex_source: None,
-            chrome_profile: None,
         });
         g.candidates.retain(|c| c.email != email);
     }
@@ -509,37 +502,6 @@ pub async fn cancel_login(app: &AppHandle) {
     }
     g.logging_in = false;
     drop(g);
-    publish(app).await;
-}
-
-// ---------------------------------------------------------------- Hồ sơ Chrome (đổi tài khoản Claude-in-Chrome)
-
-/// Gán (hoặc bỏ) hồ sơ Chrome cho một tài khoản.
-pub async fn set_chrome_profile(app: &AppHandle, id: &str, dir: Option<String>) {
-    {
-        let mut g = store(app).inner.lock().await;
-        if let Some(a) = g.accounts.iter_mut().find(|a| a.id == id) {
-            a.chrome_profile = dir.filter(|s| !s.is_empty());
-        }
-        vault::save_accounts(&g.accounts);
-    }
-    publish(app).await;
-}
-
-/// Mở Chrome ở hồ sơ đã gán cho tài khoản này.
-pub async fn open_chrome(app: &AppHandle, id: &str) {
-    let dir = account(app, id).await.and_then(|a| a.chrome_profile);
-    let msg = match dir {
-        None => "Chưa chọn hồ sơ Chrome cho tài khoản này.".to_string(),
-        Some(d) => match chrome::open_profile(&d) {
-            Ok(()) => "Đã mở Chrome. Trong Claude Code: /login tài khoản này rồi /chrome để kết nối.".to_string(),
-            Err(e) => e,
-        },
-    };
-    {
-        let mut g = store(app).inner.lock().await;
-        g.status.entry(id.to_string()).or_default().message = Some(msg);
-    }
     publish(app).await;
 }
 

@@ -2,7 +2,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod api;
-mod chrome;
 mod claude_code;
 mod codex;
 mod login;
@@ -125,16 +124,6 @@ async fn add_candidate(app: AppHandle, provider: String, source: String) -> Resu
 #[tauri::command]
 async fn remove_account(app: AppHandle, id: String) {
     store::remove(&app, &id).await;
-}
-
-#[tauri::command]
-async fn set_chrome_profile(app: AppHandle, id: String, dir: Option<String>) {
-    store::set_chrome_profile(&app, &id, dir).await;
-}
-
-#[tauri::command]
-async fn open_chrome(app: AppHandle, id: String) {
-    store::open_chrome(&app, &id).await;
 }
 
 #[tauri::command]
@@ -267,7 +256,7 @@ fn main() {
         .manage(store::Store::new())
         .invoke_handler(tauri::generate_handler![
             get_state, refresh, start_login, cancel_login, add_candidate,
-            remove_account, set_chrome_profile, open_chrome, claim_gift,
+            remove_account, claim_gift,
             set_autostart, update_settings, get_history, check_update, install_update,
             open_guide, open_external, hide_popup, quit_app
         ])

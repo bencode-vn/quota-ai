@@ -34,10 +34,6 @@ pub struct Account {
     /// Có giá trị nếu tài khoản lấy theo phiên Codex trên máy (~/.codex/auth.json): app chỉ đọc, không tự làm mới.
     #[serde(default)]
     pub codex_source: Option<String>,
-    /// Hồ sơ Chrome (thư mục profile, vd "Default", "Profile 10") đã đăng nhập claude.ai cho tài khoản này,
-    /// để mở nhanh khi cần đổi tài khoản Claude-in-Chrome. Chỉ dùng cho tài khoản Claude.
-    #[serde(default)]
-    pub chrome_profile: Option<String>,
 }
 
 /// Chế độ hiển thị trên thanh menu.

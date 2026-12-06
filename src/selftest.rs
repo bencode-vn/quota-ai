@@ -2,7 +2,7 @@
 //! Không mở trình duyệt, không đổi mã đăng nhập, không nhận quà; chỉ ghi rồi xóa một mục thử trong kho bí mật.
 
 use crate::login::{self, Outcome};
-use crate::{api, chrome, claude_code, codex, vault};
+use crate::{api, claude_code, codex, vault};
 use std::time::Duration;
 use tauri::AppHandle;
 use tokio::time::{sleep, timeout};
@@ -48,10 +48,6 @@ pub fn run(app: AppHandle) {
                 Err(e) => check("CODEX", false, format!("{}: {e}", c.source)),
             }
         }
-
-        // 1c. Hồ sơ Chrome (chỉ in để tham khảo; máy có thể không cài Chrome)
-        println!("Chrome profiles: {:?}",
-            chrome::profiles().iter().map(|p| format!("{}={}", p.dir, p.name)).collect::<Vec<_>>());
 
         // 2. URL ủy quyền: đúng client, scope tối thiểu, redirect localhost, không còn scope org
         let pkce = api::Pkce::new();
