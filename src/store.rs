@@ -18,6 +18,9 @@ use tokio::sync::Mutex;
 /// Các mốc % phiên 5 giờ sẽ bắn thông báo (mỗi mốc một lần).
 const ALERT_THRESHOLDS: [u8; 2] = [90, 95];
 
+/// Bị 429 liên tục quá mốc này (giây) mà vẫn còn số cũ thì mới nhắc nhẹ là số có thể đã cũ.
+const RATE_LIMIT_STALE_SECS: i64 = 1800;
+
 #[derive(Default, Clone, Serialize)]
 pub struct Status {
     pub usage: Option<Value>,
@@ -30,6 +33,9 @@ pub struct Status {
     /// Mốc cảnh báo cao nhất đã thông báo cho phiên 5 giờ (để không báo lại cùng mốc).
     #[serde(skip)]
     pub alert_level: u8,
+    /// Unix giây lần đầu bị 429 trong chuỗi hiện tại (0 = không bị). Dùng để biết đã kẹt bao lâu.
+    #[serde(skip)]
+    pub rate_limited_since: i64,
 }
 
 /// Phiên đăng nhập (Claude Code hoặc Codex) có trên máy mà app chưa thêm.
@@ -268,13 +274,28 @@ pub async fn refresh_account(app: &AppHandle, id: &str) {
                 st.usage = Some(v);
                 st.error = None;
                 st.retry_after = 0;
+                st.rate_limited_since = 0;
+            }
+            Err(ApiError::Http(429, _)) => {
+                // 429 (giới hạn tần suất) là bình thường, hay gặp ở tài khoản đang chạy Claude Code
+                // vì app và CLI dùng chung token + endpoint. Lùi nhịp 90 giây rồi thử lại.
+                st.retry_after = now + 90;
+                if st.usage.is_some() {
+                    // Đã có số cũ: giữ nguyên, KHÔNG bung lỗi (số hạn mức đổi chậm nên vẫn đúng).
+                    // Chỉ nhắc nhẹ nếu kẹt quá lâu để anh biết số có thể đã cũ.
+                    if st.rate_limited_since == 0 {
+                        st.rate_limited_since = now;
+                    }
+                    st.error = (now - st.rate_limited_since > RATE_LIMIT_STALE_SECS)
+                        .then(|| "Số hạn mức có thể đã cũ — đang bị giới hạn tần suất hỏi, app vẫn tự thử lại.".to_string());
+                } else {
+                    // Chưa có số nào để hiện (lần tải đầu): báo để anh biết đang chờ.
+                    st.error = Some(ApiError::Http(429, String::new()).to_string());
+                }
             }
             Err(e) => {
-                // 429: lùi nhịp 90 giây trước khi thử lại (chống dồn khi bấm Làm mới liên tục / khởi động lại).
-                if matches!(e, ApiError::Http(429, _)) {
-                    st.retry_after = now + 90;
-                }
                 st.error = Some(e.to_string());
+                st.rate_limited_since = 0;
             }
         }
     }
