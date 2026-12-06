@@ -22,7 +22,9 @@ REPO="bencode-vn/quota-ai"
 
 DIST="dist"; rm -rf "$DIST"; mkdir -p "$DIST"
 TAR="$DIST/QuotaAI.app.tar.gz"
-tar -czf "$TAR" -C "$(dirname "$APP")" "Quota AI.app"
+# COPYFILE_DISABLE + --no-mac-metadata: KHÔNG nhét file AppleDouble "._*" vào tarball,
+# nếu không updater của Tauri báo "failed to unpack ._<app>".
+COPYFILE_DISABLE=1 tar --no-mac-metadata -czf "$TAR" -C "$(dirname "$APP")" "Quota AI.app"
 
 export TAURI_SIGNING_PRIVATE_KEY_PATH="$KEY"
 export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""
