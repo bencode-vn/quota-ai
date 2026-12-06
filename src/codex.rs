@@ -87,8 +87,10 @@ pub async fn usage(access: &str, account_id: &str) -> Result<Value> {
 }
 
 /// Mã tài khoản dùng làm id trong app (khác không gian với uuid của Claude).
-pub fn account_key(u: &Value) -> String {
-    format!("codex:{}", u["account_id"].as_str().unwrap_or_default())
+/// Lấy từ `account_id` của phiên (đọc từ auth.json) — luôn có, thay vì dựa vào trường
+/// trong phản hồi usage (có thể thiếu, sẽ khiến nhiều tài khoản Codex trùng id "codex:").
+pub fn account_key(account_id: &str) -> String {
+    format!("codex:{account_id}")
 }
 
 /// Nhãn gói hiển thị, vd "ChatGPT Plus".

@@ -25,7 +25,8 @@ cat > "$STAGE/Contents/Info.plist" <<PLIST
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
-  <key>LSUIElement</key><true/>
+  <!-- KHÔNG đặt LSUIElement: app tự ẩn Dock lúc chạy bằng set_activation_policy(Accessory).
+       Đặt LSUIElement sẽ khiến macOS giấu app khỏi Launchpad và Finder, nên bỏ đi để mở được từ Launchpad. -->
   <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST

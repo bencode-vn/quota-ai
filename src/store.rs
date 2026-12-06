@@ -115,6 +115,7 @@ pub async fn snapshot(app: &AppHandle) -> Value {
         "settings": g.settings,
         "status": { "claude": g.health_claude, "codex": g.health_codex },
         "update_version": g.update_version,
+        "app_version": env!("CARGO_PKG_VERSION"),
     })
 }
 
@@ -372,7 +373,7 @@ pub async fn scan_sessions(app: &AppHandle) {
     // Codex — bỏ qua nguồn đã thêm làm tài khoản.
     for c in codex::all().into_iter().filter(|c| c.expires_at > now && !adopted.contains(&c.source)) {
         if let Ok(u) = codex::usage(&c.access, &c.account_id).await {
-            let id = codex::account_key(&u);
+            let id = codex::account_key(&c.account_id);
             let email = u["email"].as_str().unwrap_or_default().to_string();
             if !known.contains(&id) && !dup(&found, Provider::Codex, &email) {
                 found.push(Candidate { provider: Provider::Codex, source: c.source, email });
@@ -419,7 +420,7 @@ async fn add_from_claude_code(app: &AppHandle, source: &str) -> Result<String, S
 async fn add_from_codex(app: &AppHandle, source: &str) -> Result<String, String> {
     let c = codex::read(source).ok_or("Không đọc được phiên Codex này.")?;
     let u = codex::usage(&c.access, &c.account_id).await.map_err(|e| e.to_string())?;
-    let id = codex::account_key(&u);
+    let id = codex::account_key(&c.account_id);
     let email = u["email"].as_str().unwrap_or_default().to_string();
     let mut g = store(app).inner.lock().await;
     upsert(&mut g, Account {

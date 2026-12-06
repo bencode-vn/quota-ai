@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Chỉ cửa sổ popup (giao diện của app) được gọi lệnh; cửa sổ đăng nhập (trang claude.ai) không có quyền gì.",
+  "description": "Chỉ các cửa sổ giao diện của app (popup, hướng dẫn, cửa sổ nổi) được gọi lệnh. Đăng nhập dùng trình duyệt hệ thống nên không có cửa sổ web nhúng nào.",
   "windows": [
     "popup",
     "guide",

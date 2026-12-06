@@ -33,7 +33,7 @@ fn popup_shortcut() -> Shortcut {
 fn apply_shortcut(app: &AppHandle, enabled: bool) {
     let gs = app.global_shortcut();
     let sc = popup_shortcut();
-    let _ = gs.unregister(sc.clone());
+    let _ = gs.unregister(sc);
     if enabled {
         let _ = gs.register(sc);
     }

@@ -81,7 +81,7 @@ pub fn open_in_browser(url: &str) -> std::io::Result<()> {
 }
 
 /// Dựng máy chủ localhost nghe callback, trả về cổng đã bind. Khi có mã (hoặc lỗi/hết giờ) thì gửi qua `tx`.
-/// `path_suffix` là phần sau cổng, ví dụ "/callback".
+/// Chỉ nhận đường dẫn `/callback`; đường dẫn khác trả 200 rỗng rồi tiếp tục chờ.
 pub fn start_server(tx: UnboundedSender<Outcome>) -> std::io::Result<Pending> {
     let listener = TcpListener::bind("127.0.0.1:0")?;
     listener.set_nonblocking(true)?;
